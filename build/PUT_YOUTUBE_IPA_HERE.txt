@@ -1,0 +1,5 @@
+حط هنا ملف IPA يوتيوب مفكوك التشفير باسم:  YouTube.ipa
+
+- لازم تكون نسخة مفكوكة (decrypted) — مو نسخة App Store المشفّرة بـFairPlay.
+- رقم النسخة لازم يطابق YOUTUBE_VERSION في config.env.
+- بعد ما تحطه هنا، شغّل scripts/02_inject.sh
