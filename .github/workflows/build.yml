@@ -1,0 +1,51 @@
+# ===== بديل البناء السحابي =====
+# حط هذا الملف في مستودعك المفروك تحت: .github/workflows/build.yml
+# يبني uYouPlus من المصدر على سيرفرات GitHub (ماك) وينتج IPA جاهز للتحميل.
+# تحتاج ترفع IPA يوتيوب مفكوك كـartifact أو تمرّر رابطه عبر الـinput.
+
+name: Build uYouPlus
+on:
+  workflow_dispatch:
+    inputs:
+      youtube_version:
+        description: "نسخة يوتيوب المدعومة"
+        required: true
+        default: "19.47.7"
+      decrypted_ipa_url:
+        description: "رابط مباشر لـIPA يوتيوب مفكوك التشفير"
+        required: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout uYouPlus
+        uses: actions/checkout@v4
+        with:
+          repository: qnblackcat/uYouPlus
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          brew install ldid dpkg make
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+
+      - name: Download decrypted IPA
+        run: curl -L "${{ github.event.inputs.decrypted_ipa_url }}" -o YouTube.ipa
+
+      - name: Build
+        run: |
+          make package THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1
+
+      - name: Inject with cyan
+        run: |
+          pip3 install --break-system-packages https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip
+          DYLIB=$(find .theos/obj -name 'uYouPlus.dylib' | head -n1)
+          cyan -i YouTube.ipa -o uYouPlus.ipa -uwsf -f "$DYLIB"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: uYouPlus-ipa
+          path: uYouPlus.ipa
