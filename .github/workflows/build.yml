@@ -23,9 +23,11 @@ jobs:
       - name: Install dependencies
         run: |
           brew install ldid dpkg make
-          export THEOS=$HOME/theos
-          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+
+      - name: Download SDKs
+        run: git clone --depth=1 https://github.com/theos/sdks.git $HOME/theos/sdks
 
       - name: Download decrypted IPA
         run: curl -L "${{ github.event.inputs.decrypted_ipa_url }}" -o YouTube.ipa
@@ -45,4 +47,3 @@ jobs:
         with:
           name: uYouPlus-ipa
           path: uYouPlus.ipa
-          
