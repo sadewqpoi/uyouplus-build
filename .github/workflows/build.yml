@@ -1,18 +1,13 @@
-# ===== بديل البناء السحابي =====
-# حط هذا الملف في مستودعك المفروك تحت: .github/workflows/build.yml
-# يبني uYouPlus من المصدر على سيرفرات GitHub (ماك) وينتج IPA جاهز للتحميل.
-# تحتاج ترفع IPA يوتيوب مفكوك كـartifact أو تمرّر رابطه عبر الـinput.
-
 name: Build uYouPlus
 on:
   workflow_dispatch:
     inputs:
       youtube_version:
-        description: "نسخة يوتيوب المدعومة"
+        description: "YouTube version"
         required: true
         default: "21.49.5"
       decrypted_ipa_url:
-        description: "رابط مباشر لـIPA يوتيوب مفكوك التشفير"
+        description: "Decrypted YouTube IPA URL"
         required: true
 
 jobs:
@@ -50,3 +45,4 @@ jobs:
         with:
           name: uYouPlus-ipa
           path: uYouPlus.ipa
+          
